@@ -1,0 +1,23 @@
+{
+ "dataset": "cifar10",
+ "seed": 0,
+ "rates": [
+  1.0,
+  0.75,
+  0.5,
+  0.25
+ ],
+ "epochs": 100,
+ "batch": 128,
+ "lr": 0.1,
+ "steps": [
+  0.5,
+  0.75
+ ],
+ "max_steps": null,
+ "train_images": 50000,
+ "test_images": 10000,
+ "torch": "2.7.1+cu118",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "parameters": 498586
+}

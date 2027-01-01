@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SINGA-Easy: An Easy-to-Use Framework for MultiModal Analysis</title>
+<meta name="description" content="SINGA-Easy: An Easy-to-Use Framework for MultiModal Analysis (ACM Multimedia 2021). Interactive demo of model slicing, budget-aware scheduling, explanations and object detection.">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#start">SINGA-Easy</a>
+  <nav>
+    <a href="#diagnose">Diagnose</a>
+    <a href="#detect">Detect</a>
+    <a href="#serve">Serve</a>
+    <a href="#run">Run it</a>
+    <a href="https://doi.org/10.1145/3474085.3475176">Paper</a>
+    <a href="https://github.com/NLGithubWP/singa-easy">Code</a>
+  </nav>
+</header>
+
+<main id="start">
+  <section class="hero">
+    <h1>SINGA-Easy: An Easy-to-Use Framework for MultiModal Analysis</h1>
+    <p class="venue">ACM Multimedia 2021 · <a href="https://doi.org/10.1145/3474085.3475176">Paper</a> · <a href="https://arxiv.org/abs/2108.02572">arXiv</a> · <a href="https://github.com/NLGithubWP/singa-easy">Code</a></p>
+    <p>SINGA-Easy trains one network that contains several smaller ones. When many images arrive, a scheduler answers
+      part of them with a smaller, faster sub-model, so that all answers fit into the time budget.</p>
+    <p class="mode" id="mode"></p>
+  </section>
+
+  <section id="diagnose">
+    <h2><span class="number">1</span>One network, several sizes</h2>
+    <p class="lead">Choose a chest X-ray and change the slice rate: the network uses only this part of its channels.
+      Grad-CAM and LIME show which parts of the image led to the answer.</p>
+    <div class="diagnose">
+      <div>
+        <div class="gallery" id="gallery" role="group" aria-label="Chest X-rays"></div>
+        <label class="upload" id="upload" hidden>Upload an X-ray<input type="file" accept="image/*"></label>
+      </div>
+      <figure class="xray">
+        <div class="picture"><img id="picture" alt=""><img id="heat" alt=""></div>
+        <div class="views" role="radiogroup" aria-label="Explanation">
+          <label><input type="radio" name="view" value="heat" checked> Grad-CAM</label>
+          <label><input type="radio" name="view" value="lime"> LIME</label>
+          <label><input type="radio" name="view" value="none"> X-ray only</label>
+        </div>
+        <p class="note" id="xray-note"></p>
+      </figure>
+      <div>
+        <div class="field"><span>Slice rate</span><div class="choices" id="rates" role="group" aria-label="Slice rate"></div></div>
+        <svg id="layers" viewBox="0 0 300 116" role="img" aria-label="Channels in use"></svg>
+        <div class="answer" id="answer" aria-live="polite"></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="detect">
+    <h2><span class="number">2</span>Objects in a picture</h2>
+    <p class="lead">What is on the table, and where? A detector marks every object with a box and a score.</p>
+    <div class="detect">
+      <div>
+        <div class="gallery wide" id="pictures" role="group" aria-label="Pictures"></div>
+        <label class="upload" id="upload-scene" hidden>Upload a picture<input type="file" accept="image/*"></label>
+      </div>
+      <figure class="scene"><div><img id="scene" alt="Picture with the detected objects"><div id="boxes"></div></div></figure>
+      <div>
+        <label class="field"><span>Smallest score <output id="threshold-text"></output></span><input type="range" id="threshold" min="0.3" max="0.95" step="0.01" value="0.6"></label>
+        <ul class="objects" id="objects"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="serve">
+    <h2><span class="number">3</span>A request with a time budget</h2>
+    <p class="lead">All images have to be answered within the time budget; a late answer counts as wrong. The scheduler gives
+      each mini-batch to one sub-model. Scheduling by image lets a small sub-model answer everything first, and a large one then
+      corrects the least certain answers.</p>
+    <div class="controls">
+      <label class="field"><span>Images <output id="images-text"></output></span><input type="range" id="images" min="0" max="100" step="1" value="42"></label>
+      <label class="field"><span>Time budget <output id="budget-text"></output></span><input type="range" id="budget" min="1" max="20" step="0.5" value="8"></label>
+      <label class="field"><span>GPU speed <output id="speed-text"></output></span><input type="range" id="speed" min="80" max="120" step="1" value="100"></label>
+      <label class="field"><span>Network</span><select id="network"></select></label>
+      <div class="buttons"><button id="play">Serve</button><button id="real" class="second" hidden>Run on this computer</button></div>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <p class="result" id="result" aria-live="polite"></p>
+    <h3>Effective accuracy for every request size</h3>
+    <p class="note">Share of all images that are answered correctly within the time budget. Lines: this simulation.
+      <span id="measured-note">Dots: measured on the GPU with a time budget of 8 s.</span></p>
+    <div class="legend" id="legend"></div>
+    <div class="chart"><svg id="chart" viewBox="0 0 860 300" role="img" aria-label="Effective accuracy for every request size"></svg><div class="tip" id="tip" hidden></div></div>
+    <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+  </section>
+
+  <section id="run">
+    <h2><span class="number">4</span>Run it on your own computer</h2>
+    <p class="lead">The same page, connected to a trained network: upload an X-ray, and serve a request for real.</p>
+<pre><code>git clone https://github.com/NLGithubWP/singa-easy.git &amp;&amp; cd singa-easy
+scripts/setup_env.sh &amp;&amp; scripts/get_data.sh
+env/bin/python -m src.train --dataset xray --pretrained --lr 0.01 --epochs 100 --rates 1 0.5 0.25 0.125 --out experiments/results/xray_wide
+env/bin/python -m src.server --run experiments/results/xray_wide     # http://localhost:8000</code></pre>
+  </section>
+</main>
+
+<footer>For research only, not for medical use. X-ray images: <a href="https://doi.org/10.17632/rscbjbr9sj.2">Kermany et al. 2018</a>, CC BY 4.0.
+  Food pictures: Wikimedia Commons, CC0 (<a href="https://commons.wikimedia.org/wiki/File:Autumn_salad.jpg">1</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Classical_Meitei_chicken_%26_rice_dish_%E2%80%94_served_along_with_fresh_onions_%E2%80%94_Traditional_Meetei_cuisine_of_Kangleipak_(Manipur).jpg">2</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Apples,_oranges,_bananas_and_mangoes.jpg">3</a>).</footer>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

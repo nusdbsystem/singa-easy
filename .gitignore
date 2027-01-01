@@ -1,0 +1,21 @@
+# environment, data and weights: written by scripts/setup_env.sh, scripts/get_data.sh and src.train
+/env
+/data
+*.pt
+*.pth
+/experiments/results/logs
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# editors and systems
+.idea/
+.vscode/
+.DS_Store
+*.tmp

@@ -1,0 +1,24 @@
+{
+ "dataset": "xray",
+ "seed": 0,
+ "rates": [
+  1.0,
+  0.75,
+  0.5,
+  0.25
+ ],
+ "epochs": 300,
+ "batch": 64,
+ "lr": 0.1,
+ "steps": [
+  0.3,
+  0.6,
+  0.9
+ ],
+ "max_steps": null,
+ "train_images": 5216,
+ "test_images": 640,
+ "torch": "2.7.1+cu118",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "parameters": 23512130
+}
